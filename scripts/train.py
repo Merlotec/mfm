@@ -180,7 +180,10 @@ def main():
         train_loss = ep_sum / ep_cnt if ep_cnt else float('nan')
         val_loss = float('nan')
         if val_dl is not None and is_main():
-            val_loss = trainer.validate(val_dl, device)
+            # score at the horizon this stage actually trains, not the full one
+            _, val_horizon, _ = stage_for_step(trainer.global_step, curriculum, cfg)
+            val_loss = trainer.validate(val_dl, device,
+                                        horizon_override=val_horizon)
 
         if is_main():
             print(f'  [epoch {epoch:3d}] train={train_loss:.4f}  val={val_loss:.4f}')

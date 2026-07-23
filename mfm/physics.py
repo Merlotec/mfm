@@ -114,7 +114,14 @@ def enforce_constraints(q: torch.Tensor, C_v: Scalar,
     projections bound the damage and leave the network the far better-posed
     residual problem.  p >= p_min is imposed as T >= T_min, which is the same
     condition at fixed rho (p = R rho T) and does not need R.
+
+    A NaN/inf is the *ultimate* excursion, and clamp() cannot remove it
+    (clamp_min(nan) == nan), so the state is sanitised to finite values BEFORE
+    clamping.  Without this a single diverged step propagates NaN through the
+    whole rollout — and downstream code such as the MUSCL CFL substep count
+    (int(dt*smax/...)) then crashes on int(NaN) instead of degrading gracefully.
     """
+    q = torch.nan_to_num(q, nan=0.0, posinf=1e6, neginf=-1e6)
     w = cons_to_prim(q, C_v, rho_min)
     vx, vy, rho, T = w[:, 0], w[:, 1], w[:, 2], w[:, 3]
     rho = rho.clamp_min(rho_min)

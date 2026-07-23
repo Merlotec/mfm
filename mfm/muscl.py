@@ -133,8 +133,15 @@ def muscl_step(q: torch.Tensor, dt: float, C_v, gamma, viscosity=0.0,
     """
     with torch.no_grad():
         _, speed = _pressure_speed(q, C_v, gamma)
-        smax = float(speed.max().clamp_min(1e-6))
-    n_sub = min(max_substeps, max(1, int(dt * smax / (cfl * dx)) + 1))
+        smax = speed.max().clamp_min(1e-6)
+    # A non-finite smax means the state has already blown up; fall back to the
+    # full substep budget rather than crashing on int(NaN/inf).  In the normal
+    # path enforce_constraints (after every write) keeps q finite, so this is
+    # belt-and-braces for callers that step raw, unconstrained states.
+    if torch.isfinite(smax):
+        n_sub = min(max_substeps, max(1, int(dt * float(smax) / (cfl * dx)) + 1))
+    else:
+        n_sub = max_substeps
     h = dt / n_sub
     for _ in range(n_sub):
         k1 = muscl_rhs(q, C_v, gamma, viscosity, dx, mask)

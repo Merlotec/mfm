@@ -253,11 +253,17 @@ class MFMTrainer:
     # ------------------------------------------------------------------
 
     @torch.no_grad()
-    def validate(self, dataloader, device) -> float:
+    def validate(self, dataloader, device,
+                 horizon_override: Optional[int] = None) -> float:
+        # Validate at the horizon the model has actually been trained to (the
+        # current curriculum stage), not the full rollout_horizon.  Rolling a
+        # 1-step-trained model out 8 steps just measures uncontrolled drift and
+        # is the divergence that used to surface as an int(NaN) crash downstream.
         self.model.eval()
         total, count = 0.0, 0
         for batch in dataloader:
-            preds, targets, aux = self._forward_episode(batch, device)
+            preds, targets, aux = self._forward_episode(
+                batch, device, horizon_override=horizon_override)
             preds, targets = preds.float(), targets.float()
             if self.channel_std is not None:
                 scale = self.channel_std.to(device)
