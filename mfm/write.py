@@ -25,6 +25,8 @@ Flux form on the conserved channels: predict face fluxes, take the divergence
 right-hand side.
 """
 
+from typing import Optional
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -133,7 +135,7 @@ class KernelWrite(nn.Module):
         self.k = cfg.kernel_size
 
     def forward(self, u: torch.Tensor, theta: torch.Tensor,
-                mask_c: torch.Tensor | None = None) -> torch.Tensor:
+                mask_c: Optional[torch.Tensor] = None) -> torch.Tensor:
         """u: [B, C, Hc, Wc] canvas.  theta: HyperDecode output at canvas res.
         mask_c: [B or 1, 1, Hc, Wc] canvas-resolution fluid mask."""
         cfg = self.cfg
