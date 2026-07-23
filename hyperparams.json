@@ -1,0 +1,67 @@
+{
+  "_comment": "MFM hyperparameters. model.* maps onto MFMConfig fields; keys starting with _ are ignored.",
+
+  "model": {
+    "img_size": 256,
+    "n_phys": 4,
+    "squeeze": 2,
+    "canvas_aux": 0,
+
+    "d_latent": 256,
+    "latent_grid": 32,
+    "n_latent_heads": 8,
+    "h_history": 4,
+
+    "d_ctx_tok": 256,
+    "d_ctx_global": 512,
+    "c_s_channels": 32,
+    "n_ctx_queries": 32,
+    "n_ctx_heads": 8,
+    "ctx_len": 5,
+    "n_ctx_max": 4,
+    "bayesian_context": true,
+
+    "n_latent_steps": 8,
+    "write_after": [2, 5, 8],
+    "kernel_size": 3,
+    "hyper_rank": 16,
+
+    "use_muscl": true,
+    "muscl_max_substeps": 4,
+    "muscl_cfl": 0.4,
+
+    "rollout_horizon": 8,
+
+    "l1_weight": 0.05,
+    "spectral_weight": 0.5,
+    "spectral_high_k": 2.0,
+    "kl_weight": 1e-4,
+    "h_reg_weight": 1e-5,
+
+    "disc_dim": 128,
+    "disc_adv_weight": 0.01,
+    "disc_lr": 1e-4
+  },
+
+  "training": {
+    "_sizing": "Episodes are heavy (N_max context trajectories + query per item); batch_size is per rank. lr sqrt-scales with effective batch. cosine_t_max must exceed total optimizer steps (CosineAnnealingLR is periodic).",
+    "batch_size": 2,
+    "n_epochs": 40,
+    "num_workers": 4,
+    "episodes_per_system": 8,
+    "holdout_frac": 0.1,
+
+    "lr": 2e-4,
+    "weight_decay": 1e-5,
+    "cosine_t_max": 50000,
+
+    "gan_start_step": 10000,
+    "gan_ramp_steps": 2000
+  },
+
+  "curriculum": {
+    "_stages": "stage 1: horizon 1 teacher-forced; stage 2: pushforward horizon<=4; stage 3: full horizon, N~U; stage 4: on-policy noise. Boundaries are global steps.",
+    "stage_steps": [3000, 10000, 30000],
+    "stage4_noise": 0.01
+  }
+}

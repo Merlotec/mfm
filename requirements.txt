@@ -1,0 +1,4 @@
+torch>=2.0
+numpy
+einops>=0.7
+matplotlib   # optional: infer.py PNGs / loss plots
